@@ -3,7 +3,11 @@
   "solution_module": "Solution",
   "theorem_names": [
     "KulaichevYantra.kulaichev_unique",
-    "KulaichevYantra.kulaichev_slope"
+    "KulaichevYantra.kulaichev_slope",
+    "KulaichevYantra.kulaichev_other",
+    "KulaichevYantra.kulaichev_other_slope",
+    "KulaichevYantra.kulaichev_other_not_admissible",
+    "KulaichevYantra.kulaichev_two_solutions"
   ],
   "definition_names": [],
   "permitted_axioms": [

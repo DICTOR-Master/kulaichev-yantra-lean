@@ -20,9 +20,15 @@ project:
     enclosures), a Krawczyk box (uniqueness by a contraction, existence by
     Banach's fixed-point theorem), the forced construction from the geometry,
     and a verified sparse-polynomial normaliser for the identities between them.
-    Not formalised: DICTO's study (outside Lean) finds one other real solution
-    of the same equations, at w7/b7 = 0.66866..., which is not admissible (bases
-    out of order, two negative half-widths), so it is not a yantra. Audiences: the history of mathematics (Kulaichev's question in the
+    Also proved, by a second Krawczyk box for the same three equations: #103
+    Theorem 14's other real solution of the same equations with (d) squared, at
+    w7/b7 = 0.66866..., is the only solution in an exact rational box (every base
+    depth and half-width within 1e-10 of a listed value), and it is not
+    admissible exactly as #103 lists (b4 > b5, b6 > b7, w5 < 0, w6 < 0, t4
+    turned over, corners of t4 and t6 outside the disc, b5 > 1/2); both real
+    solutions are given as two different figures. Not formalised: that the
+    equations have no further real solution in the whole range of
+    admissibility (#103's count). Audiences: the history of mathematics (Kulaichev's question in the
     Indian Journal of History of Science, called still open in 2021), sacred
     geometry (the construction of the Sri Yantra), and computer-assisted proof in
     geometry (a certified interval computation checked by Lean's kernel).
@@ -50,8 +56,10 @@ sources:
     location: "https://doi.org/10.5281/zenodo.24052633 (concept DOI, all versions)"
     relationship: "formalizes"
     note: >-
-      Formalised from this paper: the conditions (Theorem 1's admissibility) and
-      the yantra of Theorem 10 (existence). The uniqueness proof is new (next entry).
+      Formalised from this paper: the conditions (Theorem 1's admissibility),
+      the yantra of Theorem 10 (existence), and Theorem 14's other real solution
+      of the same equations (existence, uniqueness in a box, its failures of
+      admissibility). The uniqueness proof is new (next entry).
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "Uniqueness of Kulaichev's Sri Yantra (DICTO's study 2026-11-15: elimination census and box certificate)"
@@ -260,12 +268,17 @@ related_formalizations: []
 status:
   scope: >-
     Formalised: existence and uniqueness of the figure (kulaichev_unique) and
-    the slope interval of the Krawczyk box (kulaichev_slope). Not formalised:
-    the identification of the slope with the root of #103's degree-348
-    polynomial f348 (the statement gives an isolating interval instead); #103's
-    region count (Proposition 11); the other, non-admissible real solution at
-    w7/b7 = 0.66866... found by DICTO's study outside Lean (Lean proves
-    uniqueness among admissible figures only).
+    the slope interval of the Krawczyk box (kulaichev_slope); the other real
+    solution of #103 Theorem 14 (Huet's conditions, (a)-(c) and (d) squared):
+    exactly one figure in an exact rational box of half-width 1e-10 around it
+    (kulaichev_other), its slope interval of width 2^-21 (kulaichev_other_slope),
+    its failures of admissibility as #103 lists them (kulaichev_other_not_admissible)
+    and both real solutions as two different figures (kulaichev_two_solutions).
+    Not formalised: the identification of the slope with the root of #103's
+    degree-348 polynomial f348 (the statements give isolating intervals
+    instead); #103's region count (Proposition 11); that the equations have no
+    further real solution in the whole range of admissibility (#103's count of
+    exactly one other solution).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -309,7 +322,12 @@ fidelity:
     and half-widths); (d) as: the centre lies strictly between the base of t5
     and the apex of t1 and is equally far from that base and from the leg of
     t1. (5) The yantra is located by an interval for w7/b7 of width 2^-21, not
-    by the minimal polynomial.
+    by the minimal polynomial. (6) The other real solution is located by a box
+    on the 18 base depths and half-widths (12-decimal centres, half-width
+    1e-10), in which it is unique; #103 locates it by its slope and a Krawczyk
+    box of radius 1e-300 in (u, t, S). "The same equations" are Huet's
+    conditions, (a)-(c) and (d) squared, as in #103's proof (D = 0 is (d)
+    squared).
 
 review:
   status: "self-assessed"
@@ -343,3 +361,23 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "An isolating interval of width 2^-21 only; the exact root of f348 is not formalised."
+    - source: "#103 Theorem 14 (the other real solution at u = 0.66866..., a root of f348)"
+      lean: "KulaichevYantra.kulaichev_other"
+      module: "Challenge"
+      status: "proved"
+      note: "Existence and uniqueness in an exact rational box (half-width 1e-10 on every base depth and half-width), for Huet's conditions, (a)-(c) and (d) squared."
+    - source: "#103 Theorem 14 (u = 0.668656315401935...)"
+      lean: "KulaichevYantra.kulaichev_other_slope"
+      module: "Challenge"
+      status: "proved"
+      note: "An isolating interval of width 2^-21 for the slope of the other solution."
+    - source: "#103 Theorem 14 (the other solution is not a Sri Yantra: b4 > b5, b6 > b7, w5, w6 < 0, t4 turned over, corners of t4 and t6 outside the disc, b5 > 1/2)"
+      lean: "KulaichevYantra.kulaichev_other_not_admissible"
+      module: "Challenge"
+      status: "proved"
+      note: "Every listed failure, hence not admissible and not meeting (d) itself."
+    - source: "#103 Theorem 14 (two real solutions of the equations: the yantra and the other one)"
+      lean: "KulaichevYantra.kulaichev_two_solutions"
+      module: "Challenge"
+      status: "proved"
+      note: "Two different figures; that there is no third real solution in the range of admissibility is not formalised."

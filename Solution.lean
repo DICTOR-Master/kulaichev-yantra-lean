@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import YantraCert.Main
+public import YantraCert.Other.Main
 
 @[expose] public section
 
@@ -31,10 +32,12 @@ the admissibility of #103) (*IJHS* 19.3, p. 285: system 2 "may or may not posses
 roots"; p. 284: "at least, one real solution" is presumed). Chiodo (*C. R. Math.* 359, 2021) called it still open
 ("toujours ouverte", p. 381; in English, p. 387: Kulaichev "argues that the answer is out of reach").
 
-**Scope (not formalised).** DICTO's study, outside Lean, finds one other real solution of the same equations, at
+**The other real solution.** #103 (Theorem 14) finds one other real solution of the same equations, with (d) squared, at
 `w7/b7 = 0.66866…`; it is not admissible (its bases are out of order and two half-widths are negative), so it is not a
-yantra. Lean proves only uniqueness among admissible figures. The marmas and corner touches are stated on the full lines
-through the legs and bases, not on the segments.
+yantra. `kulaichev_other` proves that it exists and is unique in an exact rational box, `kulaichev_other_not_admissible`
+proves the failures that #103 lists, and `kulaichev_two_solutions` gives both solutions. Not formalised: that the equations
+have no further real solution in the whole range of admissibility (the count in #103). The marmas and corner touches are
+stated on the full lines through the legs and bases, not on the segments.
 
 **Frame.** The axis is the line `x = 0`, and the depth `d` is measured downwards from the top point of the circle, so the
 circle is `x² + d² - d = 0`. Triangle `t(i+1)` has base depth `b i`, base half-width `w i` and apex `(0, a i)`, for
@@ -133,5 +136,63 @@ theorem kulaichev_slope (y : Yantra) (h : y.Huet ∧ y.Kulaichev ∧ y.Admissibl
     (3379673547380287 : ℝ) / 4503599627370496 ≤ y.w 6 / y.b 6 ∧
       y.w 6 / y.b 6 ≤ (3379675694863935 : ℝ) / 4503599627370496 := by
   exact YantraCert.Y.kulaichev_slope ⟨y.b, y.w, y.a⟩ h
+
+/-! ## The other real solution (#103, Theorem 14)
+
+The equations of the yantra above (Huet's conditions, Kulaichev's (a)–(c) and (d) squared) have one other real solution in
+the range that admissibility requires, at `w7/b7 = 0.66866…`, and it is not a Śrī Yantra (#103, Theorem 14). It is located in
+an exact rational box (every base depth and half-width within `10⁻¹⁰` of the listed 12-decimal value), where it is unique,
+by the same Krawczyk test as the yantra. -/
+
+/-- **Kulaichev's conditions with (d) squared**: (a)–(c) as in `Kulaichev`, and (d)'s equation squared,
+`(1/2 - b5)² ((a1 - b1)² + w1²) = w1² (a1 - 1/2)²`, without (d)'s two inequalities (#103, Theorem 14: the equation `D = 0`,
+"(d) squared") -/
+def Yantra.KulaichevSq (y : Yantra) : Prop :=
+  (y.a 2 - y.b 2 = y.b 6 - y.a 6 ∧ y.w 2 = y.w 6) ∧ OnCircle (y.w 0) (y.b 0) ∧ OnCircle (y.w 8) (y.b 8) ∧
+    (1 / 2 - y.b 4) ^ 2 * ((y.a 0 - y.b 0) ^ 2 + y.w 0 ^ 2) = y.w 0 ^ 2 * (y.a 0 - 1 / 2) ^ 2
+
+/-- the base depths of the other real solution, rounded to 12 decimals -/
+def otherB : Fin 9 → ℝ := ![0.015627921539, 0.160204799324, 0.308963358664, 1.451016852898, 0.566924891058,
+  1.076125892675, 0.691036641336, 0.822644280379, 0.975716252613]
+
+/-- the half-widths of the other real solution, rounded to 12 decimals -/
+def otherW : Fin 9 → ℝ := ![0.124031002605, 0.252682452722, 0.462066014404, 0.43904886432, -0.013815226048,
+  -0.03111146266, 0.462066014404, 0.246845721111, 0.153928707525]
+
+/-- the figure lies in the exact rational box of half-width `10⁻¹⁰` around the other real solution (every base depth and
+every half-width; the apexes are then fixed by Huet's conditions) -/
+def Yantra.NearOther (y : Yantra) : Prop :=
+  ∀ i, |y.b i - otherB i| ≤ 1 / 10 ^ 10 ∧ |y.w i - otherW i| ≤ 1 / 10 ^ 10
+
+/-- **The other real solution**: exactly one figure in the box `NearOther` meets Huet's conditions, Kulaichev's (a)–(c) and
+(d) squared. -/
+theorem kulaichev_other : ∃! y : Yantra, y.Huet ∧ y.KulaichevSq ∧ y.NearOther := by
+  obtain ⟨z, hz, hu⟩ := YantraCert.Y.kulaichev_other
+  refine ⟨⟨z.b, z.w, z.a⟩, hz, fun y hy => ?_⟩
+  have e := hu ⟨y.b, y.w, y.a⟩ hy
+  cases y; cases z; simp only [YantraCert.Y.Yantra.mk.injEq] at e; obtain ⟨rfl, rfl, rfl⟩ := e; rfl
+
+/-- Its slope `w7 / b7` lies in the interval `[0.6686560769…, 0.6686565538…]` (width `2⁻²¹`), which holds #103's value
+`0.668656315401935…`. -/
+theorem kulaichev_other_slope (y : Yantra) (h : y.Huet ∧ y.KulaichevSq ∧ y.NearOther) :
+    (752839814785315 : ℝ) / 1125899906842624 ≤ y.w 6 / y.b 6 ∧
+      y.w 6 / y.b 6 ≤ (752840351656227 : ℝ) / 1125899906842624 := by
+  exact YantraCert.Y.kulaichev_other_slope ⟨y.b, y.w, y.a⟩ h
+
+/-- **It is not a Śrī Yantra**, in the ways #103 lists: `b4 > b5` and `b6 > b7` (bases out of order), `w5 < 0` and `w6 < 0`,
+the apex of `t4` above its base (`t4` turned over), corners of `t4` and `t6` outside the disc, and `b5 > 1/2` (the centre is
+not inside the bindu, so (d) itself fails); hence it is neither admissible nor a figure with Kulaichev's conditions. -/
+theorem kulaichev_other_not_admissible (y : Yantra) (h : y.Huet ∧ y.KulaichevSq ∧ y.NearOther) :
+    y.b 4 < y.b 3 ∧ y.b 6 < y.b 5 ∧ y.w 4 < 0 ∧ y.w 5 < 0 ∧ y.a 3 < y.b 3 ∧ ¬ InDisc (y.w 3) (y.b 3) ∧
+      ¬ InDisc (y.w 5) (y.b 5) ∧ 1 / 2 < y.b 4 ∧ ¬ y.Admissible ∧ ¬ y.Kulaichev := by
+  exact YantraCert.Y.kulaichev_other_not_admissible ⟨y.b, y.w, y.a⟩ h
+
+/-- **Both real solutions**: the yantra (admissible) and the other solution (in the box `NearOther`) are two different
+figures that meet Huet's conditions, Kulaichev's (a)–(c) and (d) squared. -/
+theorem kulaichev_two_solutions : ∃ y₁ y₂ : Yantra, y₁ ≠ y₂ ∧ (y₁.Huet ∧ y₁.KulaichevSq ∧ y₁.Admissible) ∧
+    (y₂.Huet ∧ y₂.KulaichevSq ∧ y₂.NearOther) := by
+  obtain ⟨y₁, y₂, hne, h1, h2⟩ := YantraCert.Y.kulaichev_two_solutions
+  refine ⟨⟨y₁.b, y₁.w, y₁.a⟩, ⟨y₂.b, y₂.w, y₂.a⟩, ?_, h1, h2⟩
+  intro e; apply hne; cases y₁; cases y₂; simp only [Yantra.mk.injEq] at e; obtain ⟨rfl, rfl, rfl⟩ := e; rfl
 
 end KulaichevYantra
