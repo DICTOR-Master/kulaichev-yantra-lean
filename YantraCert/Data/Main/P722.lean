@@ -1,6 +1,7 @@
 module
 
 public import YantraCert.Data.Main.Polys
+import YantraCert.Data.Main.P716  -- build order (memory): six lanes of cell certificates, so a parallel build holds at most six
 
 @[expose] public section
 

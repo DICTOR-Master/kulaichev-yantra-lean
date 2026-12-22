@@ -1,6 +1,7 @@
 module
 
 public import YantraCert.Other.ExistBase
+import YantraCert.Exist  -- build order (memory): after YantraCert.Exist, not beside it
 
 @[expose] public section
 
