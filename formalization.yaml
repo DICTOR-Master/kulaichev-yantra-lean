@@ -47,7 +47,7 @@ classification:
   msc2020: ["51M04", "51M15", "65G20", "01A32", "03B35"]
 
 sources:
-  - title: "The DICTO Yantra: Two Exact Solutions (paper #103; Theorem 1 admissibility, Theorem 10 Kulaichev's yantra)"
+  - title: "The DICTO Yantra: Unique and Traditional, Exact but Not Constructible (paper #103; Theorem 1 admissibility, Theorem 10 Kulaichev's yantra, Theorem 14 uniqueness and the other real solution)"
     authors:
       - name: "DICTO"
         orcid: "0009-0001-2620-2036"
@@ -295,7 +295,7 @@ automation:
         kernel checks with Lake against Mathlib v4.35.0-rc2 on Linux compute
         machines; decide +kernel only (no native_decide).
       cost:
-        wall_time: "about two days (15-16 November 2026)"
+        wall_time: "about two days (15-16 November 2026); the other real solution added 22 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux machines"
       prompting_notes: >-
