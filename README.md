@@ -97,6 +97,11 @@ proofs and the generators, and ran the checks. `formalization.yaml` (section `au
 
 ## Related work
 
+- Shared and new. No other Palomar entry shares code with this one. The version 4 modules (`YantraCert/V4`) reuse
+  this repository's definitions (`Yantra`, `Huet`, `Kulaichev`, `Admissible`), its generic Krawczyk theorems
+  (`YantraCert/Krawczyk.lean`) and `kulaichev_unique`. New in them: the traditional form defined point-set-wise
+  (marmas, sandhis, regions, odd regions), Krawczyk boxes for Kulaichev's system and for the Cleo-Antonius system (with
+  √5 enclosed to 10⁻⁶⁰), and kernel sign certificates for the sandhis.
 - C. S. Rao, *Śrīyantra: A Study of Spherical and Plane Forms*, *IJHS* 33.3 (1998) 203–227. It computes the same figure
   numerically, as Rao's constraints 1, 2, 8, 9, 20, and makes no claim of uniqueness.
 - S.-E. Gherbi, *sri-yantra-constraint-engine* (doi:10.5281/zenodo.20617730). It reimplements Rao's constraint system and
