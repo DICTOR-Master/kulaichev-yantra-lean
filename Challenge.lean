@@ -185,4 +185,128 @@ theorem kulaichev_two_solutions : ∃ y₁ y₂ : Yantra, y₁ ≠ y₂ ∧ (y�
     (y₂.Huet ∧ y₂.KulaichevSq ∧ y₂.NearOther) := by
   sorry
 
+/-! ## Version 4: the traditional form, and the DICTO Yantra
+
+**The traditional form** (#103, Proposition 11). The 27 sides are closed segments. A *marma* is a point on exactly three
+sides that is not a corner, a *sandhi* a point on exactly two sides (two sides cross) that is not a corner. A *region* is a
+connected component of the plane minus the sides; its depth is the number of triangles whose interior contains it, and it
+is *odd* when its depth is odd. The traditional form: 43 odd regions, all of them triangles, 18 marmas and 24 sandhis.
+
+**Kulaichev's yantra does not have it** (#103, Proposition 11: it has 45 odd regions, 41 of them triangles, and 28
+sandhis). Lean certifies 28 distinct sandhis of it, so their number is not 24 (`kulaichev_not_traditional`). Hence no figure
+meets Huet's conditions, Kulaichev's (a)–(d), admissibility and the traditional form (`no_classical_traditional`); in the
+same words, equal great triangles (Kulaichev's (a)), with Huet's conditions, (b), (c), (d) and admissibility, rule out the
+traditional form (`equal_great_not_traditional`).
+
+**The DICTO Yantra** (#103, Theorems 9 and 15). DICTO's Cleo-Antonius condition, his own (#103 §9.1; no earlier source
+asks for it), takes the place of Kulaichev's (a): the product of the two great slopes is `uv = 2/φ³`. Its origin in #103:
+the slopes of a pair of solids, the icosahedron's face pyramid and its golden-antiprism partner, and the viewpoint maps of
+the figure keep the product `uv`. A figure meets Huet's conditions, Kulaichev's (b), (c), (d), this condition and
+admissibility (`dicto_exists`); in the exact box `NearDicto` (every base depth and half-width within `10⁻³⁰` of the listed
+40-decimal value) it is the only figure with Huet's conditions, (b), (c), (d) and the condition (`dicto_near`), and every
+figure there is admissible (`dicto_near_admissible`). Not formalised: that it is the only such figure in the whole range of
+admissibility (#103, Theorem 15), and its traditional form (#103, Proposition 11: 43 odd regions, all triangles, 18 marmas,
+24 sandhis).
+-/
+
+/-- Kulaichev's (a) alone: the great triangles t3 and t7 are congruent (equal heights and equal base half-widths) -/
+def Yantra.EqualGreat (y : Yantra) : Prop := y.a 2 - y.b 2 = y.b 6 - y.a 6 ∧ y.w 2 = y.w 6
+
+/-- Kulaichev's (b), (c) and (d), word for word as in `Yantra.Kulaichev`, without (a) -/
+def Yantra.KulaichevBCD (y : Yantra) : Prop :=
+  OnCircle (y.w 0) (y.b 0) ∧
+  OnCircle (y.w 8) (y.b 8) ∧
+  (y.b 4 < 1 / 2 ∧ 1 / 2 < y.a 0 ∧
+    1 / 2 - y.b 4 = y.w 0 * (y.a 0 - 1 / 2) / Real.sqrt ((y.a 0 - y.b 0) ^ 2 + y.w 0 ^ 2))
+
+/-- **DICTO's Cleo-Antonius condition** (#103 §9.1): the slope `u = w7/b7` of the upper great triangle t7 times the slope
+`v = w3/(1 - b3)` of the lower great triangle t3 is `2/φ³` -/
+def Yantra.CleoAntonius (y : Yantra) : Prop :=
+  (y.w 6 / y.b 6) * (y.w 2 / (1 - y.b 2)) = 2 / Real.goldenRatio ^ 3
+
+/-- the corners of `t(i+1)`, as points `(x, d)`: `0` the left base corner, `1` the right base corner, `2` the apex -/
+def Yantra.corner (y : Yantra) (i : Fin 9) : Fin 3 → ℝ × ℝ := ![(-y.w i, y.b i), (y.w i, y.b i), (0, y.a i)]
+
+/-- the sides of the figure, as closed segments: side `(i, 0)` is the base of `t(i+1)` (left to right corner), `(i, 1)`
+its right leg (right corner to apex), `(i, 2)` its left leg (left corner to apex) -/
+def Yantra.side (y : Yantra) (s : Fin 9 × Fin 3) : Set (ℝ × ℝ) :=
+  segment ℝ (y.corner s.1 (![0, 1, 0] s.2)) (y.corner s.1 (![1, 2, 2] s.2))
+
+/-- a point is a corner of one of the nine triangles -/
+def Yantra.IsCorner (y : Yantra) (p : ℝ × ℝ) : Prop := ∃ i k, p = y.corner i k
+
+/-- the number of sides through a point -/
+noncomputable def Yantra.sidesThrough (y : Yantra) (p : ℝ × ℝ) : ℕ := Set.ncard {s : Fin 9 × Fin 3 | p ∈ y.side s}
+
+/-- the **marmas**: points on exactly three sides that are not corners -/
+noncomputable def Yantra.marmas (y : Yantra) : ℕ := Set.ncard {p : ℝ × ℝ | ¬ y.IsCorner p ∧ y.sidesThrough p = 3}
+
+/-- the **sandhis**: points on exactly two sides (two sides cross) that are not corners -/
+noncomputable def Yantra.sandhis (y : Yantra) : ℕ := Set.ncard {p : ℝ × ℝ | ¬ y.IsCorner p ∧ y.sidesThrough p = 2}
+
+/-- the union of the 27 sides -/
+def Yantra.drawn (y : Yantra) : Set (ℝ × ℝ) := ⋃ s, y.side s
+
+/-- the open interior of `t(i+1)` -/
+def Yantra.inside (y : Yantra) (i : Fin 9) : Set (ℝ × ℝ) :=
+  interior (convexHull ℝ {y.corner i 0, y.corner i 1, y.corner i 2})
+
+/-- a **region**: a connected component of the plane minus the sides -/
+def Yantra.IsRegion (y : Yantra) (C : Set (ℝ × ℝ)) : Prop :=
+  ∃ p, p ∉ y.drawn ∧ C = connectedComponentIn (y.drawn)ᶜ p
+
+/-- the depth of a region: the number of triangles whose interior contains it -/
+noncomputable def Yantra.depth (y : Yantra) (C : Set (ℝ × ℝ)) : ℕ := Set.ncard {i : Fin 9 | C ⊆ y.inside i}
+
+/-- the **odd regions**: regions inside an odd number of triangles (#103, Proposition 3) -/
+def Yantra.oddRegions (y : Yantra) : Set (Set (ℝ × ℝ)) := {C | y.IsRegion C ∧ Odd (y.depth C)}
+
+/-- a set is (the interior of) a triangle -/
+def IsTriangle (C : Set (ℝ × ℝ)) : Prop :=
+  ∃ p q r : ℝ × ℝ, AffineIndependent ℝ ![p, q, r] ∧ C = interior (convexHull ℝ {p, q, r})
+
+/-- **the traditional form** of the Śrī Yantra: 43 odd regions, all of them triangles, 18 marmas and 24 sandhis -/
+def Yantra.Traditional (y : Yantra) : Prop :=
+  y.oddRegions.ncard = 43 ∧ (∀ C ∈ y.oddRegions, IsTriangle C) ∧ y.marmas = 18 ∧ y.sandhis = 24
+
+/-- the base depths of the DICTO Yantra, to 40 decimals -/
+def dictoB : Fin 9 → ℝ := ![0.0439777261042180994437658890784236468896, 0.2085565871794933429837057478996553446201, 0.3257114052811785164322379986646916934472, 0.3970408583220801209151116308306944088854, 0.4725080774109159342064929306439264722382, 0.576510321707840427511505969737023869726, 0.6842408243369539233363856533514766320382, 0.8099409973266499850177022434287674464549, 0.9682686074586943741422847787587545440601]
+
+/-- the half-widths of the DICTO Yantra, to 40 decimals -/
+def dictoW : Fin 9 → ℝ := ![0.2050455698397809164179380825608732073557, 0.2616035704806675086362490680852619481356, 0.4686400385700504698899621660803989888289, 0.1210161838681610040211483491669901764847, 0.0967706733591454515722334263886930103312, 0.1349002827152118827197191572784138815807, 0.4648175111241396496140120214096437431639, 0.2625421450385647485784927907445625615425, 0.1752840873231087099438501978656744533704]
+
+/-- the figure lies in the exact box of half-width `10⁻³⁰` around the DICTO Yantra -/
+def Yantra.NearDicto (y : Yantra) : Prop :=
+  ∀ i, |y.b i - dictoB i| ≤ 1 / 10 ^ 30 ∧ |y.w i - dictoW i| ≤ 1 / 10 ^ 30
+
+/-- **Kulaichev's yantra does not have the traditional form**: its sandhis are not 24 (Lean certifies 28 distinct ones) -/
+theorem kulaichev_not_traditional (y : Yantra) (h : y.Huet ∧ y.Kulaichev ∧ y.Admissible) :
+    ¬ y.Traditional ∧ y.sandhis ≠ 24 := by
+  sorry
+
+/-- **No figure meets the full classical set**: Huet's conditions, Kulaichev's (a)–(d), admissibility and the traditional
+form -/
+theorem no_classical_traditional : ¬ ∃ y : Yantra, y.Huet ∧ y.Kulaichev ∧ y.Admissible ∧ y.Traditional := by
+  sorry
+
+/-- **Equal great triangles rule out the traditional form**, given Huet's conditions, (b), (c), (d) and admissibility -/
+theorem equal_great_not_traditional (y : Yantra) (h : y.Huet ∧ y.EqualGreat ∧ y.KulaichevBCD ∧ y.Admissible) :
+    ¬ y.Traditional := by
+  sorry
+
+/-- **The DICTO Yantra exists**: a figure meets Huet's conditions, Kulaichev's (b), (c), (d), DICTO's Cleo-Antonius condition
+and admissibility -/
+theorem dicto_exists : ∃ y : Yantra, y.Huet ∧ y.KulaichevBCD ∧ y.CleoAntonius ∧ y.Admissible := by
+  sorry
+
+/-- **The DICTO Yantra is unique in its box**: exactly one figure in `NearDicto` meets Huet's conditions, (b), (c), (d) and
+the Cleo-Antonius condition -/
+theorem dicto_near : ∃! y : Yantra, y.Huet ∧ y.KulaichevBCD ∧ y.CleoAntonius ∧ y.NearDicto := by
+  sorry
+
+/-- every figure in `NearDicto` with those conditions is admissible -/
+theorem dicto_near_admissible (y : Yantra) (h : y.Huet ∧ y.KulaichevBCD ∧ y.CleoAntonius ∧ y.NearDicto) :
+    y.Admissible := by
+  sorry
+
 end KulaichevYantra

@@ -28,7 +28,17 @@ project:
     turned over, corners of t4 and t6 outside the disc, b5 > 1/2); both real
     solutions are given as two different figures. Not formalised: that the
     equations have no further real solution in the whole range of
-    admissibility (#103's count). Audiences: the history of mathematics (Kulaichev's question in the
+    admissibility (#103's count). Version 4 adds the traditional form (43 odd
+    regions, all triangles, 18 marmas, 24 sandhis; regions as connected
+    components of the plane minus the sides): Kulaichev's yantra does not have
+    it (28 distinct sandhis certified, so not 24), so no figure meets Huet's
+    conditions, Kulaichev's (a)-(d), admissibility and the traditional form; and
+    the DICTO Yantra of #103 (DICTO's own Cleo-Antonius condition uv = 2/phi^3
+    in place of (a)) exists, meets Huet's conditions, (b), (c), (d) and
+    admissibility, and is the only such figure in an exact box of half-width
+    1e-30. Not formalised: the region counts, the exact marma and sandhi counts,
+    the traditional form of the DICTO Yantra, and its uniqueness in the whole
+    range of admissibility (#103 Theorem 15). Audiences: the history of mathematics (Kulaichev's question in the
     Indian Journal of History of Science, called still open in 2021), sacred
     geometry (the construction of the Sri Yantra), and computer-assisted proof in
     geometry (a certified interval computation checked by Lean's kernel).
@@ -47,7 +57,7 @@ classification:
   msc2020: ["51M04", "51M15", "65G20", "01A32", "03B35"]
 
 sources:
-  - title: "The DICTO Yantra: Two Exact Solutions (paper #103; Theorem 1 admissibility, Theorem 10 Kulaichev's yantra)"
+  - title: "The DICTO Yantra: Unique and Traditional, Exact but Not Constructible (paper #103; Theorem 1 admissibility, Theorem 10 Kulaichev's yantra, Theorem 14 uniqueness and the other real solution)"
     authors:
       - name: "DICTO"
         orcid: "0009-0001-2620-2036"
@@ -278,7 +288,14 @@ status:
     degree-348 polynomial f348 (the statements give isolating intervals
     instead); #103's region count (Proposition 11); that the equations have no
     further real solution in the whole range of admissibility (#103's count of
-    exactly one other solution).
+    exactly one other solution). Version 4: kulaichev_not_traditional,
+    no_classical_traditional, equal_great_not_traditional (the traditional
+    form, by the sandhis), dicto_exists, dicto_near, dicto_near_admissible (the
+    DICTO Yantra: existence, uniqueness in an exact box, admissibility). Not
+    formalised: the region counts (no theory of faces of a planar segment
+    arrangement in Mathlib), the exact numbers of marmas and sandhis, the
+    traditional form of the DICTO Yantra, and its uniqueness in the whole range
+    of admissibility.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -295,7 +312,7 @@ automation:
         kernel checks with Lake against Mathlib v4.35.0-rc2 on Linux compute
         machines; decide +kernel only (no native_decide).
       cost:
-        wall_time: "about two days (15-16 November 2026)"
+        wall_time: "about two days (15-16 November 2026); the other real solution added 22 December 2026; version 4 added 23 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux machines"
       prompting_notes: >-
@@ -327,7 +344,17 @@ fidelity:
     1e-10), in which it is unique; #103 locates it by its slope and a Krawczyk
     box of radius 1e-300 in (u, t, S). "The same equations" are Huet's
     conditions, (a)-(c) and (d) squared, as in #103's proof (D = 0 is (d)
-    squared).
+    squared). (7) Version 4: the sides are closed segments; marmas and sandhis
+    are points on exactly three or two sides that are not corners; regions are
+    the connected components of the plane minus the sides, and a region is odd
+    when the number of triangles whose interior contains it is odd; "all
+    triangles" means each odd region is the interior of a non-degenerate
+    triangle. These follow #103's counting rules (Proposition 3, Proposition
+    11). (8) The DICTO Yantra is located by a box on its 18 base depths and
+    half-widths (40-decimal centres, half-width 1e-30); #103 locates it by its
+    slope, a root of the degree-160 polynomial f160 (Theorem 9). The
+    Cleo-Antonius condition is stated as (w7/b7)(w3/(1-b3)) = 2/phi^3, as in
+    #103 section 9.1.
 
 review:
   status: "self-assessed"
@@ -381,3 +408,33 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Two different figures; that there is no third real solution in the range of admissibility is not formalised."
+    - source: "#103 Proposition 11 (Kulaichev's yantra: 45 odd regions, 41 triangles, 28 sandhis)"
+      lean: "KulaichevYantra.kulaichev_not_traditional"
+      module: "Challenge"
+      status: "proved"
+      note: "Not the traditional form, by the sandhis: 28 distinct ones certified, so not 24; the region count is not formalised."
+    - source: "#103 Theorem 14 with Proposition 11"
+      lean: "KulaichevYantra.no_classical_traditional"
+      module: "Challenge"
+      status: "proved"
+      note: "No figure meets Huet's conditions, Kulaichev's (a)-(d), admissibility and the traditional form."
+    - source: "#103 Proposition 17 and Theorem 14 (equal great triangles and the traditional form)"
+      lean: "KulaichevYantra.equal_great_not_traditional"
+      module: "Challenge"
+      status: "proved"
+      note: "With (d). Without (d) the statement is false: the rhombi u = v with c_lo < u^2 < c* have the traditional form (#103 Proposition 17); not formalised."
+    - source: "#103 Theorem 15 (existence of the DICTO Yantra)"
+      lean: "KulaichevYantra.dicto_exists"
+      module: "Challenge"
+      status: "proved"
+      note: "Huet's conditions, (b), (c), (d), DICTO's Cleo-Antonius condition uv = 2/phi^3, admissibility."
+    - source: "#103 Theorem 15 (uniqueness of the DICTO Yantra)"
+      lean: "KulaichevYantra.dicto_near"
+      module: "Challenge"
+      status: "proved"
+      note: "Uniqueness in an exact box of half-width 1e-30 only; uniqueness in the whole range of admissibility is not formalised."
+    - source: "#103 Theorem 15 (the DICTO Yantra is admissible)"
+      lean: "KulaichevYantra.dicto_near_admissible"
+      module: "Challenge"
+      status: "proved"
+      note: "Every figure in the box with the conditions is admissible."

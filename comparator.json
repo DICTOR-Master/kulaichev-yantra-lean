@@ -7,7 +7,13 @@
     "KulaichevYantra.kulaichev_other",
     "KulaichevYantra.kulaichev_other_slope",
     "KulaichevYantra.kulaichev_other_not_admissible",
-    "KulaichevYantra.kulaichev_two_solutions"
+    "KulaichevYantra.kulaichev_two_solutions",
+    "KulaichevYantra.kulaichev_not_traditional",
+    "KulaichevYantra.no_classical_traditional",
+    "KulaichevYantra.equal_great_not_traditional",
+    "KulaichevYantra.dicto_exists",
+    "KulaichevYantra.dicto_near",
+    "KulaichevYantra.dicto_near_admissible"
   ],
   "definition_names": [],
   "permitted_axioms": [
