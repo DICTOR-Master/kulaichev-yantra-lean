@@ -1,5 +1,7 @@
 # Kulaichev's Śrī Yantra is unique (Lean 4 + Mathlib)
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-11-17-000006.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-17-000006)
+
 Author: DICTO.
 
 ## The theorem
